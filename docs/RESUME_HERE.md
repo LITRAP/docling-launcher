@@ -19,7 +19,7 @@ converted document can be dropped into a chat without costing extra work.
 |---|---|
 | Repo | `LITRAP/docling-launcher` (**public**; no personal data in it) |
 | App | `dist\DoclingLauncher.exe`, one file, icon embedded; Desktop + Start-menu shortcuts |
-| Docling's environment | `.venv` beside the project — Python 3.12, Docling 2.126, torch +cu130 (RTX A4000 16 GB), onnxruntime-gpu 1.30, Whisper, kaldi-native-fbank |
+| Docling's environment | `.venv` beside the project — Python 3.12, Docling 2.129, torch +cu130 (RTX A4000 16 GB), onnxruntime-gpu 1.30, Whisper, kaldi-native-fbank |
 | Releases | v1.4.0 · v1.5.1 · v1.5.2 · v1.5.3 · **v1.5.4** (current) |
 | Guards | 92 (`tests/`), real widgets on a withdrawn window, stand-in Docling |
 

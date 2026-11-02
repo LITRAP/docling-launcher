@@ -139,3 +139,14 @@ model to a commit and a cleanup that deleted it cost an 8 GB re-download.
     not start (absolute paths are baked into its launchers).
 12. **A window parked entirely off-screen prints white.** `tools/snap_window.py` shows it
     at 1 % opacity as a non-activating tool window at the bottom of the pile instead.
+
+## RapidOCR's language, measured 2026-11-02 (Docling 2.129, two catalogue pages as pictures, 176 table cells)
+
+| `lang` | Model it loads | Numbers | Letters |
+|---|---|---|---|
+| default, `english`, `fr`, `fr,en`, `lt` | PP-OCRv6 small (Chinese-English): all the same | **176/176** | a dash becomes `一`, a rotated H on a drawing `工` or `王`, the header `t1` lost, `Ø` read as `0` |
+| `latin` | latin PP-OCRv5 mobile | **173/176**: a weight of 900 read as 6, `16, , 23`, one `Ø` dropped | clean headers, no Chinese characters |
+| `ru` | refused: no such model; the family name is `cyrillic` | | |
+
+So `fr` does nothing, whatever the old tooltip said, and `latin` is NOT a safe default for technical documents: wrong numbers are worse than messy letters. Two pages are not enough to change a default.
+**`HF_HUB_OFFLINE` does not stop RapidOCR's own downloader**: asking for `latin` fetched two models into `.venv\Lib\site-packagesapidocr\models`. To stay offline, check the files exist first.

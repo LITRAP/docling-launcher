@@ -152,7 +152,7 @@ MODELS = [
     ("Formula & code model", "docling-project/CodeFormulaV2", "main", "enrich_formula", 0.64),
     ("Picture-description model (small)", "HuggingFaceTB/SmolVLM-256M-Instruct", "main", "describe_pictures:small", 0.52),
     ("Picture-description model (better)", "ibm-granite/granite-vision-3.3-2b", "main", "describe_pictures:better", 6.0),
-    # Docling pins this one to an exact commit (ChartExtractionModelGraniteVisionV4._model_repo_revision):
+    # Docling pins this one to an exact commit (its "granite_vision_v4" chart preset):
     # "newer" can only come from a newer Docling, and a cleanup must keep exactly this copy.
     ("Chart model", "ibm-granite/granite-vision-4.1-4b", "dd48e97503de471803850df70843cf9eb5da8712", "enrich_chart", 8.0),
     # Not on the model hub: two ONNX files from the sherpa-onnx project's GitHub releases
@@ -287,7 +287,7 @@ PRESET_FIELDS = (
 )
 
 TOOLTIP_TEXT.update({
-    "ocr_lang": "Languages the scans are in, as short codes separated by commas: fr,en or lt or ru. Helps EasyOCR and Tesseract read accented and Cyrillic text; RapidOCR chooses by itself.",
+    "ocr_lang": "Languages the scans are in, as short codes separated by commas: fr,en or lt or ru. Helps EasyOCR and Tesseract read accented and Cyrillic text. RapidOCR ignores fr, en and lt; only its own family names change it: latin, cyrillic.",
     "chunks": "Docling cuts the document into pieces sized for AI search and retrieval (RAG), one JSON line per piece.",
     "web_page": "Convert a web page by its address, into the output folder.",
     "describe_prompt": "The instruction given to the describing model for every picture. Word it for your documents: manuals, drawings, papers, photos.",

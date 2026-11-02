@@ -133,17 +133,18 @@ class ModelTests(unittest.TestCase):
         from docling.datamodel.pipeline_options import LayoutOptions, smolvlm_picture_description
         from docling.models.stages.code_formula.code_formula_model import CodeFormulaModel
         from docling.models.stages.table_structure.table_structure_model import TableStructureModel
-        from docling.models.stages.chart_extraction.granite_vision import ChartExtractionModelGraniteVisionV4
+        from docling.datamodel.chart_extraction_options import ChartExtractionVlmEngineOptions
+        chart = ChartExtractionVlmEngineOptions.from_preset("granite_vision_v4").model_spec    # Docling 2.129 moved it here
         self.assertIn(LayoutOptions().model_spec.repo_id, by_repo)
         self.assertIn(smolvlm_picture_description.repo_id, by_repo)
-        self.assertIn(ChartExtractionModelGraniteVisionV4._model_repo_id, by_repo)
+        self.assertIn(chart.default_repo_id, by_repo)
         self.assertIn(CodeFormulaModel._model_repo_folder.replace("--", "/"), by_repo)
         self.assertIn(TableStructureModel._model_repo_folder.replace("--", "/"), by_repo)
         table_src = inspect.getsource(TableStructureModel)
         self.assertIn(f'revision="{by_repo["docling-project/docling-models"][0]}"', table_src)
         # the chart model is pinned to a commit; deleting any other copy is safe, deleting this one is not
-        self.assertEqual(by_repo[ChartExtractionModelGraniteVisionV4._model_repo_id][0],
-                         ChartExtractionModelGraniteVisionV4._model_repo_revision)
+        self.assertEqual(by_repo[chart.default_repo_id][0],
+                         chart.revision)
 
 
 class UpdateDateTests(unittest.TestCase):
