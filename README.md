@@ -6,7 +6,7 @@ Docling itself.
 `docs/RESUME_HERE.md` is the snapshot a new session reads first: where things stand, what is
 open, and what the owner has already decided. `docs/KNOWLEDGE.md` holds the measurements, the
 models' real behaviour and the traps. `CLAUDE.md` holds the standing rules and
-`.claude/skills/docling-launcher/` the working procedure. `TODO.md` is the status board.
+`.claude/skills/docling-launcher/` the working procedure. `IDEAS_AND_TODO.md` is the status board (made from the owner's one list, section 13).
 
 ## Layout of the project
 

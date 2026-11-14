@@ -8,7 +8,7 @@ description: Work on the owner's Docling Launcher (E:\DoclingLauncherApp) — th
 **Read first:** `E:\DoclingLauncherApp\docs\RESUME_HERE.md` (state, what is open, what the
 owner decided) · `docs/KNOWLEDGE.md` (measurements, model behaviour, traps) · `CLAUDE.md`
 (the standing rules — plain words, build-drive-look, never steal the screen, defaults are
-the owner's call, measure before claiming). `TODO.md` is the board.
+the owner's call, measure before claiming). The board is the owner's one list `C:\Users\rapuc\.claude\IDEAS.md`, section 13 (`IDEAS_AND_TODO.md` here is made from it).
 
 This file is the **procedure**: what to run, in what order, and what has to be true before
 anything is called done.

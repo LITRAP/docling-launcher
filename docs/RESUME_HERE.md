@@ -1,7 +1,7 @@
 # Resume here — the state of the Docling Launcher
 
 **Snapshot, not a diary.** When the state changes, REWRITE this block; history belongs in
-`git log`, the board in `TODO.md`, the durable facts in `docs/KNOWLEDGE.md`.
+`git log`, the board in `IDEAS_AND_TODO.md` (made from the owner's one list `C:\Users\rapuc\.claude\IDEAS.md`, section 13; write there), the durable facts in `docs/KNOWLEDGE.md`.
 
 *Last rewritten: 2026-09-24. Version 1.5.4, released. 92 guards, all green.*
 
@@ -26,7 +26,7 @@ converted document can be dropped into a chat without costing extra work.
 ## 1 · Where things stand
 
 Everything the owner has asked for is built and released. Rounds 1–9 are listed in
-`TODO.md` with what each one did; the measurements behind the decisions are in
+the one list (section 13) with what each one did; the measurements behind the decisions are in
 `docs/KNOWLEDGE.md`.
 
 The last three rounds, in one line each:

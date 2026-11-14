@@ -12,7 +12,7 @@ typed "?". (Same rule in the owner's personal ~/.claude/CLAUDE.md, repeated here
 
 A Windows Tkinter front end for `docling convert`, built for **one owner who is not a
 programmer**. Read `docs/RESUME_HERE.md` first — it is the current state and what is open.
-`docs/KNOWLEDGE.md` holds the measurements and the traps. `TODO.md` is the status board.
+`docs/KNOWLEDGE.md` holds the measurements and the traps. The status board is the owner's ONE LIST `C:\Users\rapuc\.claude\IDEAS.md`, section 13 (since 2026-11-14; `TODO.md` was moved there and removed); `IDEAS_AND_TODO.md` here is this program's part of it, made by `D:\RA-Tools\tools\all_tools\build_all_tools.py`, never edited.
 The working procedure (commands, checklists) is the `docling-launcher` skill in
 `.claude/skills/`.
 
@@ -92,7 +92,7 @@ that breaks next week.
 
 ## ⛔ 7 · Keep the written record true
 
-Whenever what is true changes, update `TODO.md`, `docs/RESUME_HERE.md` (rewrite the
+Whenever what is true changes, update the one list `C:\Users\rapuc\.claude\IDEAS.md` (section 13), `docs/RESUME_HERE.md` (rewrite the
 block — it is a snapshot, not a diary) and `docs/KNOWLEDGE.md` in the **same commit**, and
 the project memory. A wrong line is worse than a missing one, because it gets trusted.
 
