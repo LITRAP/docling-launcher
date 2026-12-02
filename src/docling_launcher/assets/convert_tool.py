@@ -239,8 +239,12 @@ def _patch_speakers(engine: str, people: int) -> None:
 
     extract = video_pipeline._extract_audio
 
-    def extract_and_start(video_path, wav_path):
-        ok = extract(video_path, wav_path)
+    def extract_and_start(video_path, wav_path, *rest):
+        # *rest: Docling 2.154 passes a third argument (its ffmpeg runner, one time budget
+        # per document); older Docling passed two. Whatever it passes goes on unchanged, so
+        # this works with both (tests/test_speakers.py PipelineContractTests, against the
+        # real installed Docling, not a stand-in).
+        ok = extract(video_path, wav_path, *rest)
         if ok and engine == "best":
             thread = threading.Thread(target=run_early, args=(wav_path,), daemon=True, name="speakers")
             started[str(wav_path)] = thread

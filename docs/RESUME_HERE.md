@@ -3,7 +3,7 @@
 **Snapshot, not a diary.** When the state changes, REWRITE this block; history belongs in
 `git log`, the board in `IDEAS_AND_TODO.md` (made from the owner's one list `C:\Users\rapuc\.claude\IDEAS.md`, section 13; write there), the durable facts in `docs/KNOWLEDGE.md`.
 
-*Last rewritten: 2026-09-24. Version 1.5.4, released. 92 guards, all green.*
+*Last rewritten: 2026-12-02. Version 1.5.4, released; the exe was rebuilt 2026-12-02 08:23 with the speaker-step fix (not a new release). 94 guards, all green.*
 
 ---
 
@@ -19,9 +19,9 @@ converted document can be dropped into a chat without costing extra work.
 |---|---|
 | Repo | `LITRAP/docling-launcher` (**public**; no personal data in it) |
 | App | `dist\DoclingLauncher.exe`, one file, icon embedded; Desktop + Start-menu shortcuts |
-| Docling's environment | `.venv` beside the project — Python 3.12, Docling 2.148 (updated 2026-11-07 16:48 by the app's own update steps from the RA-Knowledge session; restore point 2026-11-07_164749; tests.test_technical 15/15 on it; it warns that LayoutOptions is deprecated in favour of LayoutObjectDetectionOptions), torch +cu130 (RTX A4000 16 GB), onnxruntime-gpu 1.30, Whisper, kaldi-native-fbank |
+| Docling's environment | `.venv` beside the project — Python 3.12, Docling 2.154 (found at 2.154 on 2026-12-02; it was 2.148 after the app's own update steps of 2026-11-07 16:48, restore point 2026-11-07_164749; tests.test_technical 15/15 on 2.148; it warns that LayoutOptions is deprecated in favour of LayoutObjectDetectionOptions). ⚠ On 2.154 "who said what" failed on every recording until 2026-12-02 (the driver's audio step took two arguments, Docling now passes three): fixed, guarded by `PipelineContractTests`, see KNOWLEDGE trap 13, torch +cu130 (RTX A4000 16 GB), onnxruntime-gpu 1.30, Whisper, kaldi-native-fbank |
 | Releases | v1.4.0 · v1.5.1 · v1.5.2 · v1.5.3 · **v1.5.4** (current) |
-| Guards | 92 (`tests/`), real widgets on a withdrawn window, stand-in Docling |
+| Guards | 94 (`tests/`), real widgets on a withdrawn window, stand-in Docling, plus `PipelineContractTests` against the REAL installed Docling |
 
 ## 1 · Where things stand
 
@@ -54,7 +54,7 @@ Read `.claude/skills/docling-launcher/SKILL.md` (or the identical rules in `CLAU
 before touching anything. The short version:
 
 ```powershell
-.venv\Scripts\python.exe -m unittest discover tests      # 92 guards, ~65 s
+.venv\Scripts\python.exe -m unittest discover tests      # 94 guards, ~105 s
 powershell -NoProfile -ExecutionPolicy Bypass -File build_exe.ps1
 $env:DOCLING_LAUNCHER_SELFTEST="$env:TEMP\st.json"; .\dist\DoclingLauncher.exe   # proof run, no window
 .venv\Scripts\python.exe tools\snap_window.py <folder> light|dark                # pictures of every tab

@@ -173,6 +173,58 @@ class WordAssignmentTests(unittest.TestCase):
         self.assertEqual(self.tool.assign_speakers_by_word(["x"], self.Diarization([])), ["x"], "no turns: untouched")
 
 
+class PipelineContractTests(unittest.TestCase):
+    """The driver replaces four names inside Docling's own video pipeline. A stand-in cannot
+    notice when a Docling update changes how the pipeline calls them: 2026-12-02 Docling 2.154
+    gave `_extract_audio` a third argument (its ffmpeg runner), the replacement took two, and
+    every recording with "who said what" failed after 7 s with "takes 2 positional arguments
+    but 3 were given" - while all 92 guards stayed green. So this runs against the REAL
+    installed Docling: the replacements are called with exactly the arguments the pipeline
+    code itself passes."""
+
+    NAMES = ("_extract_audio", "_merge_into_sentences", "diarize", "assign_speakers")
+
+    def setUp(self):
+        from docling.pipeline import video_pipeline
+        self.module = video_pipeline
+        self.saved = {name: getattr(video_pipeline, name) for name in self.NAMES}
+        self.tool = _load("convert_tool")
+
+    def tearDown(self):
+        for name, value in self.saved.items():
+            setattr(self.module, name, value)
+
+    def test_the_audio_step_takes_every_argument_docling_gives_it(self):
+        import inspect
+        real = self.saved["_extract_audio"]
+        count = len(inspect.signature(real).parameters)
+        seen = []
+
+        def recorder(*args):
+            seen.append(args)
+            return True
+        recorder.__signature__ = inspect.signature(real)
+        self.module._extract_audio = recorder
+        self.tool._patch_speakers("docling", 0)   # "docling" engine: no helper thread, no models
+        arguments = [Path(f"video{n}.mp4") if n == 0 else Path(f"audio{n}.wav") if n == 1 else object() for n in range(count)]
+        self.assertTrue(self.module._extract_audio(*arguments), "the answer of the real step goes back")
+        self.assertEqual(seen, [tuple(arguments)], "every argument reaches Docling's own step, unchanged")
+
+    def test_the_other_replacements_accept_the_calls_the_pipeline_makes(self):
+        import inspect
+        import re
+        self.tool._patch_speakers("docling", 0)
+        source = inspect.getsource(self.module.VideoPipeline)
+        # the calls as the pipeline writes them: diarize(wav, accelerator_device=...), assign_speakers(items, diarization), _merge_into_sentences(items)
+        self.assertRegex(source, r"diarize\(\s*wav_path,\s*accelerator_device=")
+        self.assertRegex(source, r"assign_speakers\(\s*transcript_items,\s*diarization\s*\)")
+        self.assertRegex(source, r"_merge_into_sentences\(transcript_items\)")
+        inspect.signature(self.module.diarize).bind(Path("a.wav"), accelerator_device="cpu")
+        inspect.signature(self.module.assign_speakers).bind([], object())
+        inspect.signature(self.module._merge_into_sentences).bind([])
+        self.assertIsNone(re.search(r"diarize\([^)]*num_speakers", source), "a new argument the replacement may not know")
+
+
 class GroupingTests(unittest.TestCase):
     """assets/speakers_tool.py without its models: the grouping and the time line."""
 

@@ -139,6 +139,16 @@ model to a commit and a cleanup that deleted it cost an 8 GB re-download.
     not start (absolute paths are baked into its launchers).
 12. **A window parked entirely off-screen prints white.** `tools/snap_window.py` shows it
     at 1 % opacity as a non-activating tool window at the bottom of the pile instead.
+13. **A Docling update can change the arguments of the functions the driver replaces, and a
+    stand-in cannot notice.** 2026-12-02: the environment had been updated to Docling 2.154,
+    whose `video_pipeline._extract_audio` takes a third argument (the ffmpeg runner of the
+    document's one time budget). The driver's replacement took two: every recording with
+    "who said what" ended after 7 s with `extract_and_start() takes 2 positional arguments
+    but 3 were given`, nothing written, while all 92 guards stayed green (they used a
+    stand-in). The replacement now forwards `*rest`, and `PipelineContractTests`
+    (`tests/test_speakers.py`) calls all four replaced names with exactly the arguments the
+    REAL installed pipeline passes (its source is read for the calls, its signatures bound).
+    After any Docling update, run the guards before trusting a recording run.
 
 ## RapidOCR's language, measured 2026-11-02 (Docling 2.129, two catalogue pages as pictures, 176 table cells)
 
