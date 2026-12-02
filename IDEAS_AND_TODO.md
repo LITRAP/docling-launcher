@@ -4,7 +4,7 @@
 
 | Section | Waiting for the owner | To do | Built, not yet seen or tried by the owner | The owner's ideas | Done or dropped |
 |---|---|---|---|---|---|
-| 13 Docling Launcher (`E:\DoclingLauncherApp`) | 2 | 5 | 0 | 1 | 32 |
+| 13 Docling Launcher (`E:\DoclingLauncherApp`) | 2 | 5 | 0 | 1 | 33 |
 
 ## 13 Docling Launcher (`E:\DoclingLauncherApp`)
 
@@ -25,7 +25,7 @@
 
 - ✅ **Docling Launcher** — (2026-09-12) — Front end for converting technical documents and French meeting recordings with who said what. Status: Built and in use; rounds of fixes, speaker separation done, a few items open. Detail: E:\DoclingLauncherApp\TODO.md
 
-### Done or dropped (32)
+### Done or dropped (33)
 
 - ✅ FAULT **Chart model invented values, checked** — (old heading: ✅ Done — 2026-09-21, round 9 (the chart model, honestly)) ✅ The owner asked why Figure 20 was "just a link with a table below": every picture IS described (33/33, the paragraph under the link); the table was the chart model's — checked against the pictures: Figure 3 (one simple curve) roughly right, Figure 20 (a nomogram: Q = 14.0 in every row, the example value printed on the figure) and Figure 27 (inverted axis) **invented** Who: Docling Launcher session. Detail: E:\DoclingLauncherApp\TODO.md, line 7 (moved 2026-11-14)
 - ✅ DECISION **Charts off by default, warning line** — ✅ Owner's decision: **charts off by default** (settings version 3 switches an existing file off once, with a log line) and **a warning line under every chart table** (`chart_note.mark_chart_tables`, after Docling, idempotent, real tables untouched; applied to the delivered `190_2017_f_complete.md`) (✅ 92 guards) Who: you. Detail: E:\DoclingLauncherApp\TODO.md, line 8 (moved 2026-11-14)
@@ -59,3 +59,4 @@
 - ✅ TO DO **Technical documents settings and speech model** — ✅ Technical documents: pictures kept, formulas as LaTeX, charts as tables, better picture descriptions (granite-vision 2B), who said what (speakers), speech model choice (turbo) Who: Docling Launcher session. Detail: E:\DoclingLauncherApp\TODO.md, line 67 (moved 2026-11-14)
 - ✅ TO DO **Administrator, Stop, honest results fixed** — ✅ Run as Administrator fixed; one Docling start per folder; **Stop**; nothing outlives the window; honest per-file results; audio through the video road for speakers Who: Docling Launcher session. Detail: E:\DoclingLauncherApp\TODO.md, line 68 (moved 2026-11-14)
 - ✅ TO DO **Python 3.12 GPU environment, one exe** — ✅ Docling environment on Python 3.12 with GPU torch, speech + video (`.venv`); old 3.14 kept as `.venv314_old`; one exe with the duck icon; shortcuts Who: Docling Launcher session. Detail: E:\DoclingLauncherApp\TODO.md, line 69 (moved 2026-11-14)
+- ✅ FAULT **Who said what failed on every recording after the Docling update to 2.154** — (2026-12-02) Docling's video pipeline passes `_extract_audio` a third argument; the driver's replacement took two, so every recording ended after 7 s with nothing written, while 92 guards stayed green (stand-in Docling). Fixed in commit 2420e29 (pushed), `PipelineContractTests` now runs against the REAL installed Docling (94 guards, sabotage red), exe rebuilt 2026-12-02 08:23 and its self-test passes; the same 40-minute recording then converted in 212 s with 4 voices and 109 frames. Lesson: after a Docling update run the guards before a recording. Who: Docling Launcher session. Detail: E:\DoclingLauncherApp\docs\KNOWLEDGE.md trap 13
