@@ -4,7 +4,7 @@
 
 | Section | Waiting for the owner | To do | Built, not yet seen or tried by the owner | The owner's ideas | Done or dropped |
 |---|---|---|---|---|---|
-| 13 Docling Launcher (`E:\DoclingLauncherApp`) | 2 | 5 | 0 | 1 | 33 |
+| 13 Docling Launcher (`E:\DoclingLauncherApp`) | 2 | 5 | 0 | 1 | 35 |
 
 ## 13 Docling Launcher (`E:\DoclingLauncherApp`)
 
@@ -25,7 +25,7 @@
 
 - ✅ **Docling Launcher** — (2026-09-12) — Front end for converting technical documents and French meeting recordings with who said what. Status: Built and in use; rounds of fixes, speaker separation done, a few items open. Detail: E:\DoclingLauncherApp\TODO.md
 
-### Done or dropped (33)
+### Done or dropped (35)
 
 - ✅ FAULT **Chart model invented values, checked** — (old heading: ✅ Done — 2026-09-21, round 9 (the chart model, honestly)) ✅ The owner asked why Figure 20 was "just a link with a table below": every picture IS described (33/33, the paragraph under the link); the table was the chart model's — checked against the pictures: Figure 3 (one simple curve) roughly right, Figure 20 (a nomogram: Q = 14.0 in every row, the example value printed on the figure) and Figure 27 (inverted axis) **invented** Who: Docling Launcher session. Detail: E:\DoclingLauncherApp\TODO.md, line 7 (moved 2026-11-14)
 - ✅ DECISION **Charts off by default, warning line** — ✅ Owner's decision: **charts off by default** (settings version 3 switches an existing file off once, with a log line) and **a warning line under every chart table** (`chart_note.mark_chart_tables`, after Docling, idempotent, real tables untouched; applied to the delivered `190_2017_f_complete.md`) (✅ 92 guards) Who: you. Detail: E:\DoclingLauncherApp\TODO.md, line 8 (moved 2026-11-14)
@@ -60,3 +60,5 @@
 - ✅ TO DO **Administrator, Stop, honest results fixed** — ✅ Run as Administrator fixed; one Docling start per folder; **Stop**; nothing outlives the window; honest per-file results; audio through the video road for speakers Who: Docling Launcher session. Detail: E:\DoclingLauncherApp\TODO.md, line 68 (moved 2026-11-14)
 - ✅ TO DO **Python 3.12 GPU environment, one exe** — ✅ Docling environment on Python 3.12 with GPU torch, speech + video (`.venv`); old 3.14 kept as `.venv314_old`; one exe with the duck icon; shortcuts Who: Docling Launcher session. Detail: E:\DoclingLauncherApp\TODO.md, line 69 (moved 2026-11-14)
 - ✅ FAULT **Who said what failed on every recording after the Docling update to 2.154** — (2026-12-02) Docling's video pipeline passes `_extract_audio` a third argument; the driver's replacement took two, so every recording ended after 7 s with nothing written, while 92 guards stayed green (stand-in Docling). Fixed in commit 2420e29 (pushed), `PipelineContractTests` now runs against the REAL installed Docling (94 guards, sabotage red), exe rebuilt 2026-12-02 08:23 and its self-test passes; the same 40-minute recording then converted in 212 s with 4 voices and 109 frames. Lesson: after a Docling update run the guards before a recording. Who: Docling Launcher session. Detail: E:\DoclingLauncherApp\docs\KNOWLEDGE.md trap 13
+- ✅ TO DO **Docling updated to 2.157, all models checked** — (2026-12-10) Docling 2.154 -> 2.157 (core 2.110, parser 7.29, RapidOCR 3.10.1) with the app's own update steps, restore point `2026-12-10_173152` (Go back works). Same reference results before and after (1370 words, 14 table rows, scan 17 words; transcript by speaker byte-identical; 4 equations decoded; 94 -> 99 guards green). All 8 AI models were already current, none replaced, the pinned revisions equal what Docling 2.157 asks for. Who: Docling Launcher session. Detail: E:\DoclingLauncherApp\docs\KNOWLEDGE.md (table "Docling 2.154 to 2.157")
+- ✅ FAULT **Small describing model downloaded 2.9 GB of unused files** — (2026-12-10) the driver's "model is here, go offline" shortcut never worked (switch set after the library was imported); one run wrote 24 other-runtime files and took 158 s to start (always so, not caused by the update). Fixed in commit cb614f0 (pushed): the driver hands Docling the model's folder; 12 s start, nothing written; `DescribeFromDiskTests` red on the old driver. 🟠 The exe in dist is still the one of 2026-12-02: rebuild needs the launcher closed, and the LARGE describing model was not run on the card with the fix (card shared). Who: you close the launcher, then a session runs build_exe.ps1 + self-test. Detail: E:\DoclingLauncherApp\docs\KNOWLEDGE.md trap 14
