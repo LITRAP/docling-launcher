@@ -3,7 +3,7 @@
 **Snapshot, not a diary.** When the state changes, REWRITE this block; history belongs in
 `git log`, the board in `IDEAS_AND_TODO.md` (made from the owner's one list `C:\Users\rapuc\.claude\IDEAS.md`, section 13; write there), the durable facts in `docs/KNOWLEDGE.md`.
 
-*Last rewritten: 2026-12-10. Version 1.5.4, released. The exe in `dist` is still the one built 2026-12-02 08:23: the launcher was open on 2026-12-10, so it could not be rebuilt, and it does NOT yet carry the describe fix of that day (the source and the guards do). 99 guards, all green.*
+*Last rewritten: 2026-12-10. Version 1.5.4, released. The exe in `dist` was rebuilt 2026-12-10 18:01 (after the owner closed the launcher) and carries the describe fix of that day; its self-test passes and `settings.json` stayed byte-identical. Not a new release (still 1.5.4). 99 guards, all green.*
 
 ---
 
@@ -44,7 +44,7 @@ The last three rounds, in one line each:
 | | |
 |---|---|
 | 🔴 Pins to lift when upstream fixes them | `transformers<5.8` (the chart model's bundled legacy code) · `setuptools<80` (resemblyzer imports `pkg_resources`). Both in `constants.UPGRADE_PINS` and `build_exe.ps1` |
-| 🟠 To do the next time the launcher is closed | rebuild the exe (`build_exe.ps1`, it refuses while the launcher is open) so it carries the 2026-12-10 describe fix: the small picture-describing model no longer downloads 2.9 GB of unused files (KNOWLEDGE trap 14). Then run the self-test. Not yet run with the fix: the LARGE describing model on the card (it was shared, under 12 GB free); its folder resolves to the recorded snapshot |
+| 🟠 Still to try once, when the card has 12 GB free | the LARGE describing model run on the card with the 2026-12-10 describe fix (KNOWLEDGE trap 14). Checked without the card: its folder resolves to the recorded snapshot and its processor, config and both weight files load from it with no network; its weights were not loaded |
 | 🔴 Workarounds to remove | the MKV wrapper for sound files (`media.py` + `assets/media_tool.py`) when Docling separates speakers for audio; the driver's speech and speaker patches (`assets/convert_tool.py`) when its command line exposes the language and the diarization engine |
 | 🟡 Head count on a laptop-microphone meeting | the engine finds four voices in a three-person meeting (the listener's short interjections cluster apart). "People speaking" fixes it when known; a microphone on the table is the real fix. Five ways to do it automatically were tried and rejected — see `docs/KNOWLEDGE.md` |
 | 💡 Rejected, do not re-propose without new evidence | Docling's own vision pipeline (129 s vs 16 s for the same pages) · a punctuated prompt for Whisper (punctuation halved) · beam search 5 (lowercase, unpunctuated) · whisper large-v3 (4.6× slower, no better) · transcribing each speaker turn separately (twice the time, words cut at the seams, hallucinations on short pieces) |
