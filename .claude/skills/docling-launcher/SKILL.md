@@ -23,7 +23,7 @@ anything is called done.
 | `…/settings.py` | `LauncherSettings`, `SETTINGS_VERSION`, the one-time upgrade steps |
 | `…/chart_note.py` · `media.py` · `safety.py` · `watcher.py` · `windows.py` | after-steps on the Markdown · sound/video road and transcript by speaker · the reference check · folder watching · keep-awake, toast, theme, Explorer menu |
 | `…/assets/*.py` | run **inside `.venv`**, import nothing from the package, ship inside the exe: `convert_tool` (the one road into Docling + describe pass + the speech/speaker patches), `speakers_tool` (pyannote 3 pipeline), `models_tool` (model check/download), `media_tool` (audio→MKV) |
-| `tests/` | 92 guards; `fake_docling.py` stands in for Docling, `WindowFixture` gives a withdrawn real window |
+| `tests/` | 99 guards; `fake_docling.py` stands in for Docling, `WindowFixture` gives a withdrawn real window |
 | `tools/snap_window.py` · `tools/release.ps1` | pictures of every tab · tag, push, publish |
 
 ## The loop
@@ -32,7 +32,7 @@ anything is called done.
 cd E:\DoclingLauncherApp
 
 # 1. guards first — write the new one BEFORE the change when touching shared behaviour
-.venv\Scripts\python.exe -m unittest discover tests            # ~65 s, must end OK
+.venv\Scripts\python.exe -m unittest discover tests            # ~125-200 s, must end OK
 .venv\Scripts\python.exe -m unittest tests.test_contents       # one file while iterating
 
 # 2. build (fails loudly if the launcher is open — close it, do not work around it)

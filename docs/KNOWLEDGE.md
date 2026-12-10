@@ -149,6 +149,47 @@ model to a commit and a cleanup that deleted it cost an 8 GB re-download.
     (`tests/test_speakers.py`) calls all four replaced names with exactly the arguments the
     REAL installed pipeline passes (its source is read for the calls, its signatures bound).
     After any Docling update, run the guards before trusting a recording run.
+14. **An offline switch set after the model library is imported does nothing, and Docling's
+    downloader fetches the WHOLE repository.** 2026-12-10: the describe pass (`convert_tool.py
+    describe`) had a "model already here, go offline" shortcut that set `HF_HUB_OFFLINE` after
+    `huggingface_hub` was imported (huggingface_hub 1.31 reads it once, at import: the constant
+    stayed False, a request to the hub was made, proven on a model name that does not exist).
+    Running the small describing model therefore wrote 24 files, 2.9 GB, of other runtimes'
+    formats into the model folder (the launcher's own model tool never downloads them,
+    `MODEL_IGNORE_PATTERNS`) and took 158 s to start. Setting the switch before the import is
+    NOT the way round it either: the library then refuses, "cached snapshot is incomplete,
+    24 files missing", because those files are missing on purpose. What works: tell Docling
+    where the model is. `PictureDescriptionVlmModel(artifacts_path=<snapshots folder>)` with an
+    options class whose `repo_cache_folder` is the snapshot's name loads `<artifacts_path>/
+    <repo_cache_folder>` straight from disk and never contacts the hub (12 s to start, nothing
+    written, same text). The picture-description code is identical in Docling 2.154 and 2.157:
+    the update did not cause this, it was always so. Guarded by `DescribeFromDiskTests`
+    (sabotage: the old driver is red), including a check that Docling still joins the two the
+    same way. The larger describing model was NOT run on the card with this change (the card
+    was shared); its folder resolves to the exact snapshot the launcher records as installed.
+15. **`docling` is a 5 KB meta package; the code is `docling-slim`.** Seen on 2026-12-10 (the
+    environment already had docling-slim 2.154 beside docling 2.154). A plain `pip install
+    --upgrade` replaces both and leaves the pipeline module the driver patches in place;
+    worried about overlapping files, rehearsed first in a scratch environment, unfounded.
+    pip may leave a `~ocling_parse` folder in site-packages when a parser library is
+    locked while it is replaced; it is pip's copy of the OLD version and safe to delete.
+
+## Docling 2.154 to 2.157, measured 2026-12-10 (same machine, same test material, before and after)
+
+Update: docling 2.154.0 to 2.157.0 (docling-slim and doclang with it), docling-core 2.108 to
+2.110, docling-parse 7.28 to 7.29, RapidOCR 3.10.0 to 3.10.1, by the app's own update steps
+(restore point taken first). The AI models were all current already (8 of 8 on the hub's
+latest; the revisions Docling 2.157 asks for equal the pinned ones: chart model dd48e975,
+table model v2.3.0). Nothing replaced, nothing downloaded.
+
+| Run | 2.154 | 2.157 |
+|---|---|---|
+| The built-in reference check (paper + scan) | 69 s; 1370 words, 14 table rows, scan 17 words | 63 s; 1370 / 14 / 17 |
+| The reference paper with formulas on, pictures kept | 37 s; Markdown identical | 38 s; identical (two figure PNGs differ by at most 2/255) |
+| A 64-second two-voice test recording (synthetic voices), best engine, 2 people | 61 s; transcript by speaker | 46 s; byte-identical transcript |
+| A page of four typeset equations, formula model on | not run | 27 s; all four decoded to correct LaTeX |
+| Two pictures described by the small model | not run | 22 s with the fix (12 s to start) |
+| The guards | 94 green, 105 s | 94 green, 203 s (the machine was busier); 99 with the five new ones |
 
 ## RapidOCR's language, measured 2026-11-02 (Docling 2.129, two catalogue pages as pictures, 176 table cells)
 

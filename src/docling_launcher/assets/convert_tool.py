@@ -100,15 +100,32 @@ def probe(files: list[str]) -> None:
 
 # ----------------------------------------------------------------------------- describe
 
-def _cached(repo: str) -> bool:
-    """Is the model's main revision in the local cache, with its weights?"""
-    from huggingface_hub.constants import HF_HUB_CACHE
-    folder = Path(HF_HUB_CACHE) / ("models--" + repo.replace("/", "--"))
+def _hub_cache_dir() -> Path:
+    """Where the model library keeps its models, worked out from the environment (the same
+    order the library itself uses) without importing it."""
+    env = os.environ
+    for key in ("HF_HUB_CACHE", "HUGGINGFACE_HUB_CACHE"):
+        if env.get(key):
+            return Path(env[key])
+    home = env.get("HF_HOME") or str(Path(env.get("XDG_CACHE_HOME") or (Path.home() / ".cache")) / "huggingface")
+    return Path(home) / "hub"
+
+
+def _local_snapshot(repo: str) -> Path | None:
+    """The folder of the model's main revision when it is on this machine with its weights,
+    else None."""
+    folder = _hub_cache_dir() / ("models--" + repo.replace("/", "--"))
     ref = folder / "refs" / "main"
     if not ref.is_file():
-        return False
+        return None
     snapshot = folder / "snapshots" / ref.read_text(encoding="utf-8").strip()
-    return snapshot.is_dir() and any(snapshot.glob("*.safetensors")) and not any((folder / "blobs").glob("*.incomplete"))
+    complete = snapshot.is_dir() and any(snapshot.glob("*.safetensors")) and not any((folder / "blobs").glob("*.incomplete"))
+    return snapshot if complete else None
+
+
+def _cached(repo: str) -> bool:
+    """Is the model's main revision in the local cache, with its weights?"""
+    return _local_snapshot(repo) is not None
 
 
 def _image_path(link: str, markdown: Path) -> Path | None:
@@ -154,16 +171,25 @@ def describe(model_name: str, threads: int, files: list[str], prompt: str = "") 
         return 0
 
     repo = DESCRIBE_MODELS[model_name]
-    if _cached(repo):
-        # Docling's own downloader would fetch the WHOLE repository (SmolVLM ships 3 GB of
-        # other runtimes' formats). The files this machine loads are already here: offline.
-        os.environ.setdefault("HF_HUB_OFFLINE", "1")
-    options = PictureDescriptionVlmOptions(repo_id=repo, prompt=prompt.strip() or DESCRIBE_PROMPT)
+    options_class, artifacts_path = PictureDescriptionVlmOptions, None
+    snapshot = _local_snapshot(repo)
+    if snapshot is not None:
+        # The model is on this machine: tell Docling WHERE, and it loads from there and never
+        # asks the hub. Without this its downloader fetches the WHOLE repository, and the
+        # small model's repository carries 2.9 GB of other runtimes' formats the launcher
+        # deliberately never downloads (2026-12-10: one run wrote 24 such files, 158 s).
+        # An offline switch does not do it: the library then refuses ("cached snapshot is
+        # incomplete: 24 files missing") because those files are missing on purpose.
+        folder = snapshot.name
+        options_class = type("LocalVlmOptions", (PictureDescriptionVlmOptions,),
+                             {"repo_cache_folder": property(lambda self: folder)})
+        artifacts_path = snapshot.parent   # Docling loads <artifacts_path>/<repo_cache_folder> = the snapshot
+    options = options_class(repo_id=repo, prompt=prompt.strip() or DESCRIBE_PROMPT)
     # A mild brake on repeats: the 2B model can stutter on busy figures otherwise.
     options.generation_config.update({"max_new_tokens": 240, "repetition_penalty": 1.15})
     started = time.time()
     model = PictureDescriptionVlmModel(
-        enabled=True, enable_remote_services=False, artifacts_path=None, options=options,
+        enabled=True, enable_remote_services=False, artifacts_path=artifacts_path, options=options,
         accelerator_options=AcceleratorOptions(device="auto", num_threads=threads),
     )
     print(f"describing model ready on {model.device} in {time.time() - started:.0f} s", flush=True)

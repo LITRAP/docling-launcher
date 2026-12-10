@@ -225,6 +225,134 @@ class PipelineContractTests(unittest.TestCase):
         self.assertIsNone(re.search(r"diarize\([^)]*num_speakers", source), "a new argument the replacement may not know")
 
 
+class DescribeFromDiskTests(unittest.TestCase):
+    """The describe pass loads a model it already has from its folder and never asks the
+    hub (2026-12-10). Docling's own downloader fetches the WHOLE repository, and the small
+    model's repository carries 2.9 GB of other runtimes' files that the launcher
+    deliberately never downloads: one run wrote 24 of them and took 158 s to start. The
+    "use the cache only" switch is no way round it (the library then refuses: "cached
+    snapshot is incomplete, 24 files missing"); telling Docling where the model is, is.
+    Runs in a fresh interpreter with the REAL installed Docling classes."""
+
+    REPO = "HuggingFaceTB/SmolVLM-256M-Instruct"
+    SHA = "d039ab0d4b9311b617e8ffec1d06c8464364aeb3"
+
+    def _fake_cache(self, root: Path, complete: bool = True) -> Path:
+        hub = root / "hub"
+        folder = hub / ("models--" + self.REPO.replace("/", "--"))
+        (folder / "refs").mkdir(parents=True)
+        (folder / "refs" / "main").write_text(self.SHA, encoding="utf-8")
+        (folder / "snapshots" / self.SHA).mkdir(parents=True)
+        (folder / "blobs").mkdir()
+        if complete:
+            (folder / "snapshots" / self.SHA / "model.safetensors").write_bytes(b"x")
+        return hub
+
+    def test_the_cache_folder_is_found_without_the_model_library(self):
+        tool = _load("convert_tool")
+        saved = {k: os.environ.get(k) for k in ("HF_HUB_CACHE", "HUGGINGFACE_HUB_CACHE", "HF_HOME", "XDG_CACHE_HOME")}
+        try:
+            for k in saved:
+                os.environ.pop(k, None)
+            self.assertEqual(tool._hub_cache_dir(), Path.home() / ".cache" / "huggingface" / "hub")
+            os.environ["HF_HOME"] = r"C:\somewhere"
+            self.assertEqual(tool._hub_cache_dir(), Path(r"C:\somewhere") / "hub")
+            os.environ["HF_HUB_CACHE"] = r"D:\models"
+            self.assertEqual(tool._hub_cache_dir(), Path(r"D:\models"), "the most specific variable wins")
+        finally:
+            for k, v in saved.items():
+                os.environ.pop(k, None)
+                if v is not None:
+                    os.environ[k] = v
+
+    def test_a_complete_download_counts_as_here_and_a_missing_or_unfinished_one_does_not(self):
+        tool = _load("convert_tool")
+        saved = os.environ.get("HF_HUB_CACHE")
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                hub = self._fake_cache(Path(tmp))
+                os.environ["HF_HUB_CACHE"] = str(hub)
+                self.assertTrue(tool._cached(self.REPO))
+                self.assertEqual(tool._local_snapshot(self.REPO), hub / ("models--" + self.REPO.replace("/", "--")) / "snapshots" / self.SHA)
+                self.assertIsNone(tool._local_snapshot("someone/else"), "a model that was never downloaded")
+            with tempfile.TemporaryDirectory() as tmp:
+                os.environ["HF_HUB_CACHE"] = str(self._fake_cache(Path(tmp), complete=False))
+                self.assertFalse(tool._cached(self.REPO), "no weights yet")
+            with tempfile.TemporaryDirectory() as tmp:
+                hub = self._fake_cache(Path(tmp))
+                os.environ["HF_HUB_CACHE"] = str(hub)
+                (hub / ("models--" + self.REPO.replace("/", "--")) / "blobs" / "abc.incomplete").write_bytes(b"x")
+                self.assertFalse(tool._cached(self.REPO), "a download that did not finish")
+        finally:
+            os.environ.pop("HF_HUB_CACHE", None)
+            if saved is not None:
+                os.environ["HF_HUB_CACHE"] = saved
+
+    def test_docling_still_loads_a_model_from_artifacts_path_plus_repo_cache_folder(self):
+        """The contract the fix stands on: if Docling changes how it joins the two, this
+        goes red before a describe run quietly starts downloading again."""
+        import inspect
+        from docling.models.stages.picture_description import picture_description_vlm_model as module
+        source = inspect.getsource(module.PictureDescriptionVlmModel.__init__)
+        self.assertRegex(source, r"Path\(artifacts_path\)\s*/\s*self\.options\.repo_cache_folder")
+        self.assertRegex(source, r"AutoProcessor\.from_pretrained\(artifacts_path\)")
+
+    def _run_describe(self, hub: Path) -> dict:
+        """describe('small') in a fresh interpreter with the model class replaced by a
+        recorder: what would Docling have been told?"""
+        script = (
+            "import importlib.util, json, os, sys, tempfile\n"
+            "from PIL import Image\n"
+            f"spec = importlib.util.spec_from_file_location('convert_tool', r'{ASSETS / 'convert_tool.py'}')\n"
+            "tool = importlib.util.module_from_spec(spec); spec.loader.exec_module(tool)\n"
+            "from docling.models.stages.picture_description import picture_description_vlm_model as module\n"
+            "from docling.datamodel.pipeline_options import PictureDescriptionVlmOptions\n"
+            "told = {}\n"
+            "class Stop(Exception): pass\n"
+            "class Recorder:\n"
+            "    def __init__(self, enabled, enable_remote_services, artifacts_path, options, accelerator_options):\n"
+            "        told['artifacts_path'] = None if artifacts_path is None else str(artifacts_path)\n"
+            "        told['repo_cache_folder'] = options.repo_cache_folder\n"
+            "        told['repo_id'] = options.repo_id\n"
+            "        told['real_options'] = isinstance(options, PictureDescriptionVlmOptions)\n"
+            "        raise Stop()\n"
+            "module.PictureDescriptionVlmModel = Recorder\n"
+            "work = tempfile.mkdtemp()\n"
+            "Image.new('RGB', (8, 8), 'white').save(os.path.join(work, 'p.png'))\n"
+            "open(os.path.join(work, 'a.md'), 'w').write('![Image](p.png)\\n')\n"
+            "try:\n"
+            "    tool.describe('small', 2, [os.path.join(work, 'a.md')])\n"
+            "except Stop:\n"
+            "    pass\n"
+            "print('TOLD=' + json.dumps(told))\n"
+        )
+        env = os.environ.copy()
+        env.pop("HF_HUB_OFFLINE", None)
+        env["HF_HUB_CACHE"] = str(hub)
+        env["PYTHONIOENCODING"] = "utf-8"
+        done = subprocess.run([sys.executable, "-X", "utf8", "-I", "-c", script], capture_output=True, text=True,
+                              encoding="utf-8", errors="replace", env=env, timeout=180, creationflags=0x08000000)
+        line = next((l for l in done.stdout.splitlines() if l.startswith("TOLD=")), None)
+        self.assertIsNotNone(line, done.stdout[-500:] + done.stderr[-900:])
+        return json.loads(line[5:])
+
+    def test_a_model_that_is_here_is_handed_to_docling_by_its_folder(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            hub = self._fake_cache(Path(tmp))
+            told = self._run_describe(hub)
+            snapshot = hub / ("models--" + self.REPO.replace("/", "--")) / "snapshots" / self.SHA
+        self.assertTrue(told["real_options"], "still Docling's own options class")
+        self.assertEqual(told["repo_id"], self.REPO)
+        self.assertIsNotNone(told["artifacts_path"], "told where the model is, so its downloader is never used")
+        self.assertEqual(Path(told["artifacts_path"]) / told["repo_cache_folder"], snapshot, "exactly the snapshot folder")
+
+    def test_a_model_that_is_not_here_yet_is_left_to_docling_to_fetch(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            told = self._run_describe(Path(tmp) / "empty_hub")
+        self.assertIsNone(told["artifacts_path"])
+        self.assertEqual(told["repo_cache_folder"], self.REPO.replace("/", "--"), "Docling's own folder name")
+
+
 class GroupingTests(unittest.TestCase):
     """assets/speakers_tool.py without its models: the grouping and the time line."""
 

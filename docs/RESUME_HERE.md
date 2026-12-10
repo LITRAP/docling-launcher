@@ -3,7 +3,7 @@
 **Snapshot, not a diary.** When the state changes, REWRITE this block; history belongs in
 `git log`, the board in `IDEAS_AND_TODO.md` (made from the owner's one list `C:\Users\rapuc\.claude\IDEAS.md`, section 13; write there), the durable facts in `docs/KNOWLEDGE.md`.
 
-*Last rewritten: 2026-12-02. Version 1.5.4, released; the exe was rebuilt 2026-12-02 08:23 with the speaker-step fix (not a new release). 94 guards, all green.*
+*Last rewritten: 2026-12-10. Version 1.5.4, released. The exe in `dist` is still the one built 2026-12-02 08:23: the launcher was open on 2026-12-10, so it could not be rebuilt, and it does NOT yet carry the describe fix of that day (the source and the guards do). 99 guards, all green.*
 
 ---
 
@@ -19,9 +19,9 @@ converted document can be dropped into a chat without costing extra work.
 |---|---|
 | Repo | `LITRAP/docling-launcher` (**public**; no personal data in it) |
 | App | `dist\DoclingLauncher.exe`, one file, icon embedded; Desktop + Start-menu shortcuts |
-| Docling's environment | `.venv` beside the project — Python 3.12, Docling 2.154 (found at 2.154 on 2026-12-02; it was 2.148 after the app's own update steps of 2026-11-07 16:48, restore point 2026-11-07_164749; tests.test_technical 15/15 on 2.148; it warns that LayoutOptions is deprecated in favour of LayoutObjectDetectionOptions). ⚠ On 2.154 "who said what" failed on every recording until 2026-12-02 (the driver's audio step took two arguments, Docling now passes three): fixed, guarded by `PipelineContractTests`, see KNOWLEDGE trap 13, torch +cu130 (RTX A4000 16 GB), onnxruntime-gpu 1.30, Whisper, kaldi-native-fbank |
+| Docling's environment | `.venv` beside the project — Python 3.12, **Docling 2.157.0** since 2026-12-10 17:31 (docling-slim 2.157 and doclang 0.11 with it; docling-core 2.110, docling-parse 7.29, RapidOCR 3.10.1), done with the app's own update steps; restore point `2026-12-10_173152` (Go back returns to 2.154.0). Measured before and after on the same test material: same words, tables and transcript, see KNOWLEDGE "Docling 2.154 to 2.157". All 8 AI models were already current (nothing replaced). It still warns that LayoutOptions is deprecated in favour of LayoutObjectDetectionOptions. History: 2.148 after the app's update steps of 2026-11-07, restore point 2026-11-07_164749; on 2.154 "who said what" failed until 2026-12-02 (KNOWLEDGE trap 13). transformers 5.7 and setuptools 79 (the two pins hold), torch 2.14 +cu130 (RTX A4000 16 GB), onnxruntime-gpu 1.30, Whisper, kaldi-native-fbank |
 | Releases | v1.4.0 · v1.5.1 · v1.5.2 · v1.5.3 · **v1.5.4** (current) |
-| Guards | 94 (`tests/`), real widgets on a withdrawn window, stand-in Docling, plus `PipelineContractTests` against the REAL installed Docling |
+| Guards | 99 (`tests/`), real widgets on a withdrawn window, stand-in Docling, plus `PipelineContractTests` and `DescribeFromDiskTests` against the REAL installed Docling |
 
 ## 1 · Where things stand
 
@@ -44,6 +44,7 @@ The last three rounds, in one line each:
 | | |
 |---|---|
 | 🔴 Pins to lift when upstream fixes them | `transformers<5.8` (the chart model's bundled legacy code) · `setuptools<80` (resemblyzer imports `pkg_resources`). Both in `constants.UPGRADE_PINS` and `build_exe.ps1` |
+| 🟠 To do the next time the launcher is closed | rebuild the exe (`build_exe.ps1`, it refuses while the launcher is open) so it carries the 2026-12-10 describe fix: the small picture-describing model no longer downloads 2.9 GB of unused files (KNOWLEDGE trap 14). Then run the self-test. Not yet run with the fix: the LARGE describing model on the card (it was shared, under 12 GB free); its folder resolves to the recorded snapshot |
 | 🔴 Workarounds to remove | the MKV wrapper for sound files (`media.py` + `assets/media_tool.py`) when Docling separates speakers for audio; the driver's speech and speaker patches (`assets/convert_tool.py`) when its command line exposes the language and the diarization engine |
 | 🟡 Head count on a laptop-microphone meeting | the engine finds four voices in a three-person meeting (the listener's short interjections cluster apart). "People speaking" fixes it when known; a microphone on the table is the real fix. Five ways to do it automatically were tried and rejected — see `docs/KNOWLEDGE.md` |
 | 💡 Rejected, do not re-propose without new evidence | Docling's own vision pipeline (129 s vs 16 s for the same pages) · a punctuated prompt for Whisper (punctuation halved) · beam search 5 (lowercase, unpunctuated) · whisper large-v3 (4.6× slower, no better) · transcribing each speaker turn separately (twice the time, words cut at the seams, hallucinations on short pieces) |
@@ -54,7 +55,7 @@ Read `.claude/skills/docling-launcher/SKILL.md` (or the identical rules in `CLAU
 before touching anything. The short version:
 
 ```powershell
-.venv\Scripts\python.exe -m unittest discover tests      # 94 guards, ~105 s
+.venv\Scripts\python.exe -m unittest discover tests      # 99 guards, ~125-200 s
 powershell -NoProfile -ExecutionPolicy Bypass -File build_exe.ps1
 $env:DOCLING_LAUNCHER_SELFTEST="$env:TEMP\st.json"; .\dist\DoclingLauncher.exe   # proof run, no window
 .venv\Scripts\python.exe tools\snap_window.py <folder> light|dark                # pictures of every tab

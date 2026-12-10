@@ -86,7 +86,7 @@ Fix the reported case, then look for the same shape elsewhere — and say out lo
 widest thing the change now does is. Do not widen a rule beyond what the report
 justifies, and never remove working behaviour as a side effect.
 
-**Write the guard in the same commit.** 94 guards exist because each of them was once a
+**Write the guard in the same commit.** 99 guards exist because each of them was once a
 fault the owner hit. A behaviour the owner has confirmed and nothing protects is the one
 that breaks next week.
 
