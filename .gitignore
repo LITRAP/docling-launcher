@@ -5,3 +5,8 @@ __pycache__/
 *.pyc
 *.log
 _smoke_out*/
+
+# Norms conversion lives in the PRIVATE repo LITRAP/norms-conversion (E:\NormsConversion): it holds content of licensed standards.
+# Never add it here (public repo); history cleaned 2026-12-11.
+tools/norms_conversion/
+docs/HANDOVER_NORMS_CONVERSION.md
