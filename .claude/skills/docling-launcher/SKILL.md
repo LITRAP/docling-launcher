@@ -105,3 +105,10 @@ the commonest cause, and the fix is a default (see rule 4 in `CLAUDE.md`), not a
    ability that needs it, so Update can fetch and replace it.
 4. If it costs time: a seed in `estimate.py` **measured**, not guessed.
 5. Guards in `tests/`, in the same commit. Then the loop above.
+
+## Norms/PDF conversion: traps (2026-12-11)
+- Pages whose text comes out as control characters or shifted letters: patch /ToUnicode by glyph-outline matching (E:\DoclingLauncherApp\tools\norms_conversion\fixpdf.py), reconvert with --no-ocr; never trust OCR alone for tables. Docling md drops text inside figures (use the JSON).
+- Docling reads an equation number "(12)" as its own formula item, and the equation beside it often as a plain TEXT item with flattened subscripts: check bare number items and what stands on their line, not only formula items.
+- Fonts that store Greek under Latin codes (GreekMedium, Symbol, SymbolMT) give Latin letters in text items too ("q e" for θ_e): E:\DoclingLauncherApp\tools\norms_conversion\greek_check.py.
+- Deleting json items moves every formula index: renumber every "stem|index" key with E:\DoclingLauncherApp\tools\norms_conversion\render_check\eqnum_fixes\renumber_keys.py and prove each fix still sits at its key.
+- Hand-over: E:\DoclingLauncherApp\docs\HANDOVER_NORMS_CONVERSION.md
